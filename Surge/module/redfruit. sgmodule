@@ -1,0 +1,58 @@
+#!name=短剧去广告
+#!desc=融合 home-dns-adblock、openwrt-shortdrama-adblock 与 BanAD.list
+#!author=@back
+#!category=Back™自用
+
+[Rule]
+# 1. 核心业务与正片放行（刻意不含 qznovelvod.com，避免抢先放行其中的广告子域）
+DOMAIN-SUFFIX,novelquickapp.com,DIRECT
+DOMAIN-SUFFIX,changdunovel.com,DIRECT
+DOMAIN-SUFFIX,fanqienovel.com,DIRECT
+DOMAIN-SUFFIX,fqnovel.com,DIRECT
+DOMAIN-SUFFIX,fqnovelpic.com,DIRECT
+DOMAIN-SUFFIX,douyinvod.com,DIRECT
+
+# 2. 订阅 home-dns-adblock 精确规则（覆盖 v*-reading-ad.qznovelvod.com 等）
+RULE-SET,https://fastly.jsdelivr.net/gh/abclq/home-dns-adblock@main/dist/clash-surge-rules.txt,REJECT
+
+# 3. 穿山甲 / 字节 HTTPDNS / 埋点 / 第三方联盟（融合 openwrt-shortdrama-adblock & BanAD.list）
+DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao-b.com,REJECT
+DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT
+DOMAIN-SUFFIX,pangle.io,REJECT
+DOMAIN-SUFFIX,ad.toutiao.com,REJECT
+DOMAIN,dig.bdurl.net,REJECT
+DOMAIN-WILDCARD,tnc*-*.zijieapi.com,REJECT
+DOMAIN,ads3-normal-lq.zijieapi.com,REJECT
+DOMAIN,ads5-normal-lq.zijieapi.com,REJECT
+DOMAIN,ads3-normal-lf.zijieapi.com,REJECT
+DOMAIN,ads5-normal-lf.zijieapi.com,REJECT
+DOMAIN-SUFFIX,oceanengine.com,REJECT
+DOMAIN-SUFFIX,byteeffecttos.com,REJECT
+DOMAIN-SUFFIX,gdt.qq.com,REJECT
+DOMAIN-SUFFIX,e.qq.com,REJECT
+DOMAIN-SUFFIX,ugdtimg.com,REJECT
+DOMAIN-SUFFIX,e.kuaishou.com,REJECT
+DOMAIN-SUFFIX,adukwai.com,REJECT
+DOMAIN-SUFFIX,pos.baidu.com,REJECT
+DOMAIN-SUFFIX,mobads.baidu.com,REJECT
+
+# 可选：BanAD.list 中的抖音电商/直播弹窗域（平时用抖音直播购物建议保持注释）
+# DOMAIN,ecomuser.snssdk.com,REJECT
+# DOMAIN,webcast5-open-lf.douyin.com,REJECT
+# DOMAIN,isaas5-normal-lf.ecombdapi.com,REJECT
+# DOMAIN,ecom5-normal-lf.ecombdapi.com,REJECT
+
+# 4. 防绕过：硬编码广告 IP 与私有端口（来自 openwrt-shortdrama-adblock）
+IP-CIDR,101.36.166.0/24,REJECT,no-resolve
+IP-CIDR,113.142.25.50/32,REJECT,no-resolve
+IP-CIDR,8.134.241.67/32,REJECT,no-resolve
+IP-CIDR6,240e:978:d04:2002::/64,REJECT,no-resolve
+DEST-PORT,8658,REJECT
+DEST-PORT,8900,REJECT
+DEST-PORT,9681,REJECT
+
+# 5. 仅对字节/穿山甲目标降级 QUIC（避免全局封 UDP 443 影响 YouTube 等其他 App）
+AND,((PROTOCOL,UDP),(DEST-PORT,443),(DOMAIN-SUFFIX,pangolin-sdk-toutiao.com)),REJECT-NO-DROP
+AND,((PROTOCOL,UDP),(DEST-PORT,443),(DOMAIN-SUFFIX,pglstatp-toutiao.com)),REJECT-NO-DROP
+AND,((PROTOCOL,UDP),(DEST-PORT,443),(DOMAIN-SUFFIX,zijieapi.com)),REJECT-NO-DROP
